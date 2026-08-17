@@ -45,6 +45,11 @@ public class YoutubeHttpContextFilter extends BaseYoutubeHttpContextFilter {
     this.oauth2Handler = oauth2Handler;
   }
 
+  @Nullable
+  public String getVisitorData() {
+    return tokenTracker.getVisitorId();
+  }
+
   public void setCipherConfig(@Nullable String remotePass,
                               @Nullable String userAgent,
                               @NotNull String pluginVersion) {

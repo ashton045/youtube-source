@@ -7,8 +7,6 @@ import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import dev.lavalink.youtube.exceptions.CannotBeLoaded;
 import dev.lavalink.youtube.exceptions.ClientInformation;
 import dev.lavalink.youtube.YoutubeAudioSourceManager;
-import dev.lavalink.youtube.clients.Web;
-import dev.lavalink.youtube.clients.WebEmbedded;
 import dev.lavalink.youtube.clients.skeleton.Client;
 import dev.lavalink.youtube.oauth.OauthClient;
 import dev.lavalink.youtube.oauth.OauthConstants;
@@ -262,14 +260,6 @@ public class YoutubeRestHandler {
             log.debug("Updated YouTube OAuth2 refresh token to \"{}\"", config.getRefreshToken());
         }
 
-        String poToken = config.getPoToken();
-        String visitorData = config.getVisitorData();
-
-        if (poToken == null || visitorData == null || (!poToken.isEmpty() && !visitorData.isEmpty())) {
-            WebEmbedded.setPoTokenAndVisitorData(poToken, visitorData);
-            Web.setPoTokenAndVisitorData(poToken, visitorData);
-            log.debug("Updated poToken to \"{}\" and visitorData to \"{}\"", poToken, visitorData);
-        }
     }
 
     @PostMapping("/youtube/vr")

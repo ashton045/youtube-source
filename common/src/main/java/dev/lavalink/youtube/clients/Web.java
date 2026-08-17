@@ -7,10 +7,10 @@ import com.sedmelluq.discord.lavaplayer.tools.io.HttpClientTools;
 import com.sedmelluq.discord.lavaplayer.tools.io.HttpInterface;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
 import dev.lavalink.youtube.YoutubeAudioSourceManager;
+import dev.lavalink.youtube.RemotePoToken;
 import dev.lavalink.youtube.clients.skeleton.StreamingNonMusicClient;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.util.EntityUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,11 +38,11 @@ public class Web extends StreamingNonMusicClient {
             .withClientField("clientVersion", "2.20250403.01.00")
             .withUserField("lockedSafetyMode", false);
 
-    public static String poToken;
-
     protected volatile long lastConfigUpdate = -1;
 
     protected ClientOptions options;
+    protected volatile String requestPoToken;
+    protected volatile String requestVisitorData;
 
     public Web() {
         this(ClientOptions.DEFAULT);
@@ -50,20 +50,6 @@ public class Web extends StreamingNonMusicClient {
 
     public Web(@NotNull ClientOptions options) {
         this.options = options;
-    }
-
-    public static void setPoTokenAndVisitorData(String poToken, String visitorData) {
-        Web.poToken = poToken;
-
-        if (poToken == null || visitorData == null) {
-            BASE_CONFIG.getRoot().remove("serviceIntegrityDimensions");
-            BASE_CONFIG.withVisitorData(null);
-            return;
-        }
-
-        Map<String, Object> sid = BASE_CONFIG.putOnceAndJoin(BASE_CONFIG.getRoot(), "serviceIntegrityDimensions");
-        sid.put("poToken", poToken);
-        BASE_CONFIG.withVisitorData(visitorData);
     }
 
     protected void fetchClientConfig(@NotNull HttpInterface httpInterface) {
@@ -134,26 +120,26 @@ public class Web extends StreamingNonMusicClient {
             }
         }
 
-        return BASE_CONFIG.copy();
+        ClientConfig config = BASE_CONFIG.copy();
+        if (requestVisitorData != null) {
+            config.withVisitorData(requestVisitorData);
+        }
+        if (requestPoToken != null) {
+            config.putOnceAndJoin(config.getRoot(), "serviceIntegrityDimensions").put("poToken", requestPoToken);
+        }
+        return config;
     }
 
     @Override
-    @NotNull
-    public URI transformPlaybackUri(@NotNull URI originalUri, @NotNull URI resolvedPlaybackUri) {
-        if (poToken == null) {
-            return resolvedPlaybackUri;
-        }
+    public boolean supportsSabrPlayback() {
+        return true;
+    }
 
-        log.debug("Applying 'pot' parameter on playback URI: {}", resolvedPlaybackUri);
-        URIBuilder builder = new URIBuilder(resolvedPlaybackUri);
-        builder.addParameter("pot", poToken);
-
-        try {
-            return builder.build();
-        } catch (URISyntaxException e) {
-            log.debug("Failed to apply 'pot' parameter.", e);
-            return resolvedPlaybackUri;
-        }
+    @Override
+    public void preparePlayback(@NotNull YoutubeAudioSourceManager source, @NotNull HttpInterface httpInterface,
+                                @NotNull String videoId) throws IOException {
+        RemotePoToken.Result result = source.generatePoToken(httpInterface, videoId);
+        if (result != null) requestPoToken = result.getPoToken();
     }
 
     @Override
@@ -254,7 +240,7 @@ public class Web extends StreamingNonMusicClient {
     @Override
     @Nullable
     public String getPoToken() {
-        return poToken;
+        return requestPoToken;
     }
 
     @Override
