@@ -16,6 +16,7 @@ import dev.lavalink.youtube.*;
 import dev.lavalink.youtube.utils.UrlTools;
 import dev.lavalink.youtube.utils.UrlTools.UrlInfo;
 import dev.lavalink.youtube.cipher.ScriptExtractionException;
+import dev.lavalink.youtube.clients.Tv;
 import dev.lavalink.youtube.clients.skeleton.Client;
 import dev.lavalink.youtube.sabr.FormatId;
 import dev.lavalink.youtube.sabr.SabrClientInfo;
@@ -124,6 +125,7 @@ public class YoutubeAudioTrack extends DelegatedAudioTrack {
         } catch (CannotBeLoaded e) {
           throw e;
         } catch (Exception e) {
+          log.debug("Client \"{}\" failed during playback storing and proceeding", client.getIdentifier(), e);
           if (e instanceof ScriptExtractionException) {
             // If we're still early in playback, we can try another client
             if (localExecutor.getPosition() >= BAD_STREAM_POSITION_THRESHOLD_MS) {
