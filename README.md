@@ -247,10 +247,6 @@ plugins:
       # Tokens are guaranteed not to be hit consecutively under random use, unless there is only one token in the pool.
       randomRotation: false
 
-      # If enabled, TV tries without OAuth first and retries with OAuth when
-      # the TV with PoT fails.
-      # fallback: true
-
       # if you have a refresh token, you may set it below (make sure to uncomment the line to apply it).
       # setting a valid refresh token will skip the OAuth flow entirely. See above note on how to retrieve
       # your refreshToken. TV and Android VR use different refresh tokens.
