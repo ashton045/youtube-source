@@ -16,7 +16,6 @@ import dev.lavalink.youtube.*;
 import dev.lavalink.youtube.utils.UrlTools;
 import dev.lavalink.youtube.utils.UrlTools.UrlInfo;
 import dev.lavalink.youtube.cipher.ScriptExtractionException;
-import dev.lavalink.youtube.clients.Tv;
 import dev.lavalink.youtube.clients.skeleton.Client;
 import dev.lavalink.youtube.sabr.FormatId;
 import dev.lavalink.youtube.sabr.SabrClientInfo;
@@ -40,11 +39,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.sedmelluq.discord.lavaplayer.container.Formats.MIME_AUDIO_WEBM;
 import static com.sedmelluq.discord.lavaplayer.tools.DataFormatTools.decodeUrlEncodedItems;
@@ -164,6 +159,10 @@ public class YoutubeAudioTrack extends DelegatedAudioTrack {
 
     StreamFormat format = formats.getBestFormat();
 
+    if (format == null) {
+      throw new FriendlyException("No supported format found", Severity.SUSPICIOUS, null);
+    }
+
     if (format.isSabr()) {
       processSabr(localExecutor, httpInterface, client, formats, format);
       return;
@@ -239,7 +238,7 @@ public class YoutubeAudioTrack extends DelegatedAudioTrack {
       return new URI(serverAbrStreamingUrl);
     }
 
-    UrlInfo urlInfo = UrlTools.getUrlInfo(serverAbrStreamingUrl, true);
+    UrlTools.UrlInfo urlInfo = UrlTools.getUrlInfo(serverAbrStreamingUrl, true);
     String nParameter = urlInfo.parameters.get("n");
 
     if (nParameter == null) {
