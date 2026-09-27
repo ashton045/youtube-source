@@ -182,7 +182,16 @@ public class YoutubeAudioSourceManager implements AudioSourceManager {
 
     @Nullable
     public RemotePoToken.Result generatePoToken(@NotNull HttpInterface httpInterface, @Nullable String contentBinding) throws IOException {
-        return remotePoToken == null ? null : remotePoToken.generate(httpInterface, contentBinding);
+        if (remotePoToken == null) {
+            return null;
+        }
+
+        try {
+            return remotePoToken.generate(httpInterface, contentBinding);
+        } catch (Exception e) {
+            log.warn("Failed to generate PoToken from remote server: {}. Continuing without PoToken.", e.getMessage());
+            return null;
+        }
     }
 
     @Nullable
@@ -269,11 +278,11 @@ public class YoutubeAudioSourceManager implements AudioSourceManager {
                 }
 
                 boolean shouldLogOauthWarning = !loggedOauthClientNoAccountWarning && client.getOauthClient() != null &&
-                    getOauth2Handler().getTokens(client.getOauthClient()).isEmpty() && client.getOptions().getPlayback();
+                    getOauth2Handler().getTokens(client.getOauthClient()).isEmpty() && remotePoToken == null && client.getOptions().getPlayback();
 
                 if (shouldLogOauthWarning) {
                     loggedOauthClientNoAccountWarning = true;
-                    log.warn("!!! You are using an OAuth-enabled client ({}) without a valid OAuth token! This client may not play videos!", client.getIdentifier());
+                    log.warn("!!! No valid oauth token or remote PoToken server configured for client \"{}\"! This client may fail or fall back to legacy format (itag 18)!", client.getIdentifier());
                 }
 
                 log.debug("Attempting to load {} with client \"{}\"", reference.identifier, client.getIdentifier());
