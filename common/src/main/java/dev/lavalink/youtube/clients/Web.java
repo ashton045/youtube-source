@@ -279,7 +279,12 @@ public class Web extends StreamingNonMusicClient {
             JsonBrowser item = track.get("playlistVideoRenderer");
 
             if (!item.isNull()) {
-                super.extractPlaylistTracks(track, tracks, source);
+                AudioTrack audioTrack = extractPlaylistVideoTrack(item, source);
+
+                if (audioTrack != null) {
+                    tracks.add(audioTrack);
+                }
+
                 continue;
             }
 

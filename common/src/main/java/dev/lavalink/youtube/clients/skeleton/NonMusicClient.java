@@ -375,6 +375,25 @@ public abstract class NonMusicClient implements Client {
         return continuationJson.get("continuationContents").get("playlistVideoListContinuation");
     }
 
+    @Nullable
+    protected AudioTrack extractPlaylistVideoTrack(@NotNull JsonBrowser item,
+                                                   @NotNull YoutubeAudioSourceManager source) {
+        JsonBrowser authorJson = item.get("shortBylineText");
+
+        // isPlayable is null -> video has been removed/blocked
+        // author is null -> video is region blocked
+        if (!item.get("isPlayable").isNull() && !authorJson.isNull()) {
+            String videoId = item.get("videoId").text();
+            JsonBrowser titleField = item.get("title");
+            String title = DataFormatTools.defaultOnNull(titleField.get("simpleText").text(), titleField.get("runs").index(0).get("text").text());
+            String author = DataFormatTools.defaultOnNull(authorJson.get("runs").index(0).get("text").text(), "Unknown artist");
+            long duration = Units.secondsToMillis(item.get("lengthSeconds").asLong(Units.DURATION_SEC_UNKNOWN));
+            return buildAudioTrack(source, item, title, author, duration, videoId, false);
+        }
+
+        return null;
+    }
+
     protected void extractPlaylistTracks(
         @NotNull JsonBrowser json,
         @NotNull List<AudioTrack> tracks,
@@ -392,17 +411,10 @@ public abstract class NonMusicClient implements Client {
             JsonBrowser item = track.get("playlistVideoRenderer");
 
             if (!item.isNull()) {
-                JsonBrowser authorJson = item.get("shortBylineText");
+                AudioTrack audioTrack = extractPlaylistVideoTrack(item, source);
 
-                // isPlayable is null -> video has been removed/blocked
-                // author is null -> video is region blocked
-                if (!item.get("isPlayable").isNull() && !authorJson.isNull()) {
-                    String videoId = item.get("videoId").text();
-                    JsonBrowser titleField = item.get("title");
-                    String title = DataFormatTools.defaultOnNull(titleField.get("simpleText").text(), titleField.get("runs").index(0).get("text").text());
-                    String author = DataFormatTools.defaultOnNull(authorJson.get("runs").index(0).get("text").text(), "Unknown artist");
-                    long duration = Units.secondsToMillis(item.get("lengthSeconds").asLong(Units.DURATION_SEC_UNKNOWN));
-                    tracks.add(buildAudioTrack(source, item, title, author, duration, videoId, false));
+                if (audioTrack != null) {
+                    tracks.add(audioTrack);
                 }
 
                 continue;
