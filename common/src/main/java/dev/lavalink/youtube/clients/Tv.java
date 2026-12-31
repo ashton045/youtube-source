@@ -16,8 +16,12 @@ import java.io.IOException;
 public class Tv extends StreamingNonMusicClient {
     public static ClientConfig BASE_CONFIG = new ClientConfig()
         .withClientName("TVHTML5")
-        .withUserAgent("Mozilla/5.0 (PlayStation; PlayStation 4/12.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15")
-        .withClientField("clientVersion", "7.20250319.10.00");
+        .withUserAgent("Mozilla/5.0 (ChromiumStylePlatform) Cobalt/25.lts.30.1034943-gold (unlike Gecko), Microsoft_Xbox_Series_X/10.0 (Microsoft, Xbox Series X, Wired)")
+        .withClientField("clientVersion", "7.20260707.07.00")
+        .withClientField("deviceMake", "Microsoft")
+        .withClientField("deviceModel", "Xbox Series X")
+        .withClientField("osName", "Windows")
+        .withClientField("osVersion", "10.0");
 
     protected ClientOptions options;
 
